@@ -1,112 +1,121 @@
 plugins {
-    id 'java'
     id 'org.springframework.boot' version '3.2.5'
     id 'io.spring.dependency-management' version '1.1.4'
-    id 'com.google.protobuf' version '0.9.4'
+    id 'application'
+    id 'jacoco'
+    id 'idea'
+    id 'com.github.johnrengelman.shadow' version '7.1.2'
+    id 'com.google.protobuf' version '0.10.0'
 }
 
 group = 'org.example'
 version = '1.0-SNAPSHOT'
 
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
 repositories {
     mavenCentral()
 }
 
-configurations {
-    integrationTestImplementation.extendsFrom testImplementation
-    integrationTestRuntimeOnly.extendsFrom testRuntimeOnly
-    integrationTestAnnotationProcessor.extendsFrom annotationProcessor
+dependencyManagement {
+    imports { mavenBom "org.springframework.boot:spring-boot-dependencies:3.2.5" }
 }
 
 dependencies {
-    implementation group: 'com.oracle.database.jdbc', name: 'ojdbc10', version: '19.23.0.0'
-    implementation group: 'com.oracle.database.nls', name: 'orai18n', version: '23.2.0.0'
-    implementation 'org.postgresql:postgresql:42.7.13'
 
+    compileOnly 'org.projectlombok:lombok:1.18.32'
+    annotationProcessor 'org.projectlombok:lombok:1.18.32'
+
+    implementation 'org.springframework.boot:spring-boot-starter'
     implementation 'org.springframework.boot:spring-boot-starter-web'
-    implementation 'org.apache.tika:tika-core:2.9.2'
-    implementation 'org.apache.commons:commons-lang3:3.17.0'
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+
     implementation 'net.datafaker:datafaker:2.7.0'
-    implementation 'net.devh:grpc-server-spring-boot-starter:3.0.0.RELEASE'
-    implementation 'io.grpc:grpc-netty-shaded:1.60.0'
-    implementation 'com.google.protobuf:protobuf-java:3.25.1'
+    implementation 'org.apache.tika:tika-core:2.9.2'
+    implementation 'org.apache.tika:tika-parser-text-module:2.9.2'
+    implementation 'org.apache.httpcomponents.client5:httpclient5'
+    implementation 'com.google.protobuf:protobuf-java:3.25.3'
+    implementation 'javax.annotation:javax.annotation-api:1.3.2'
 
-    compileOnly 'org.apache.tomcat:annotations-api:6.0.53'
-    compileOnly 'org.projectlombok:lombok'
-    annotationProcessor 'org.projectlombok:lombok'
+    implementation "com.oracle.database.jdbc:ojdbc11:21.9.0.0"
+    implementation "org.postgresql:postgresql:42.7.2"
 
+    implementation 'io.grpc:grpc-netty-shaded:1.64.0'
+    implementation 'io.grpc:grpc-protobuf:1.64.0'
+    implementation 'io.grpc:grpc-stub:1.64.0'
+    implementation 'net.devh:grpc-server-spring-boot-starter:3.1.0.RELEASE'
+
+    implementation 'org.slf4j:slf4j-api:2.0.16'
+    implementation 'ch.qos.logback:logback-classic:1.5.12'
+    implementation 'ch.qos.logback:logback-core:1.5.12'
+
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.18.2'
+    implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.18.2'
+    implementation 'org.apache.commons:commons-lang3:3.17.0'
 
     testImplementation platform('org.junit:junit-bom:5.10.0')
-    testImplementation 'io.rest-assured:rest-assured:5.3.2'
-    testImplementation 'org.testcontainers:testcontainers:1.19.3'
-    testImplementation 'org.testcontainers:junit-jupiter:1.19.3'
-    testImplementation 'org.testcontainers:postgresql:1.19.3'
-    testImplementation 'org.testcontainers:oracle-xe:1.19.3'
-    testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'io.rest-assured:rest-assured:5.4.0'
+    testImplementation 'org.assertj:assertj-core:3.25.3'
+    testImplementation 'org.awaitility:awaitility:4.2.1'
+    testImplementation 'org.apiguardian:apiguardian-api:1.1.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-
-
-    testImplementation 'org.testcontainers:testcontainers'
-    testImplementation 'org.testcontainers:junit-jupiter'
-    testImplementation 'org.testcontainers:postgresql'
 }
 
+import com.github.jengelman.gradle.plugins.shadow.transformers.AppendingTransformer
+
+shadowJar {
+    archiveFileName.set('mealcard-publisher.jar')
+
+
+    mergeServiceFiles()
+
+    transform(AppendingTransformer) {
+        resource = 'META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports'
+    }
+
+    transform(AppendingTransformer) {
+        resource = 'META-INF/spring.factories'
+    }
+
+    manifest {
+        attributes 'Main-Class': 'ru.mealcard.PublisherCards'
+    }
+}
+
+application {
+    mainClass = 'ru.mealcard.PublisherCards'
+    applicationDefaultJvmArgs = ["-Dfile.encoding=UTF-8"]
+}
 
 sourceSets {
     test {
         java { srcDir 'src/test/java' }
         resources { srcDir 'src/test/resources' }
     }
-
     integrationTest {
-        java { srcDir 'src/integrationTest/java' }
+        java {
+            srcDir 'src/integrationTest/java'
+            compileClasspath += sourceSets.main.output + configurations.testRuntimeClasspath
+            runtimeClasspath += output + compileClasspath
+        }
         resources { srcDir 'src/integrationTest/resources' }
-
-
-        compileClasspath += sourceSets.main.output + sourceSets.test.output
-
-        runtimeClasspath += output + compileClasspath
     }
 }
 
-
-tasks.register('integrationTest', Test) {
-    description = 'Runs integration tests.'
-    group = 'verification'
-
-    useJUnitPlatform()
-
-    testClassesDirs = sourceSets.integrationTest.output.classesDirs
-    classpath = sourceSets.integrationTest.runtimeClasspath
-
-
-    mustRunAfter test
+protobuf {
+    protoc { artifact = 'com.google.protobuf:protoc:3.25.3' }
+    plugins { grpc { artifact = 'io.grpc:protoc-gen-grpc-java:1.64.0' } }
+    generateProtoTasks { all()*.plugins { grpc {} } }
 }
 
 test {
     useJUnitPlatform()
 }
-
-protobuf {
-    protoc {
-        artifact = 'com.google.protobuf:protoc:3.25.1'
-    }
-    plugins {
-        grpc {
-            artifact = 'io.grpc:protoc-gen-grpc-java:1.60.0'
-        }
-    }
-    generateProtoTasks {
-        all()*.plugins {
-            grpc {}
-        }
-    }
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
 }
-
-tasks.named('processIntegrationTestResources') {
-    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-}
-
-check.dependsOn integrationTest
