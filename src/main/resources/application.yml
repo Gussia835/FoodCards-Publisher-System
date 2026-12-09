@@ -12,8 +12,8 @@ grpc:
 receiver:
   datasource:
     pom:
-      url: jdbc:postgresql://pom_db:5432/pom_db
-      username: pom
+      url: jdbc:postgresql://postgres_db:5432/itone_db
+      username: itone_user
       password: ${POSTGRES_PASSWORD}
       driver-class-name: org.postgresql.Driver
       hikari:
@@ -22,7 +22,7 @@ receiver:
           loginTimeout: 5
           socketTimeout: 10
     gru:
-      url: jdbc:oracle:thin:@gru_db:1521/XEPDB1
+      url: jdbc:oracle:thin:@itone_oracle:1521:XE
       username: GRU
       password: ${GRU_APP_PASSWORD}
       driver-class-name: oracle.jdbc.OracleDriver
@@ -43,6 +43,11 @@ scheduler:
   cleanup:
     start: "0 0 2 * * ?"
     lifespan: 30
+
+liquibase:
+  change-log: classpath:db/changelog/changelog-main.yaml
+  default-schema: itone_user
+  liquibase-schema: itone_user
 
 app:
   filespaths:

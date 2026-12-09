@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/schema/01-sequence.sql
+  - include:
+      file: db/changelog/tables/01-pom.file.sql
+  - include:
+      file: db/changelog/tables/02-pom.unit.sql
+  - include:
+      file: db/changelog/tables/03-pom.unit_error.sql
