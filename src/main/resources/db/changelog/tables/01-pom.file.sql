@@ -2,8 +2,8 @@
 --liquibase formatted sql
 --changeset DmitriyFedotov:02-create-file-table
 
-CREATE TABLE IF NOT EXISTS itone_user.file (
-    id BIGINT DEFAULT nextval('POM_FILE_SEQ') PRIMARY KEY,
+CREATE TABLE IF NOT EXISTS pom.file (
+    id BIGINT DEFAULT nextval('pom.POM_FILE_SEQ') PRIMARY KEY,
     ins_time TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
     filename VARCHAR(40),
     fullpath VARCHAR(120),

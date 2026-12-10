@@ -1,15 +1,10 @@
 FROM gradle:8.14-jdk21 AS builder
 WORKDIR /app
 
-COPY gradle ./gradle
-COPY gradlew build.gradle settings.gradle ./
-
-RUN chmod +x gradlew
-
+COPY build.gradle settings.gradle ./
 COPY src ./src
 
-RUN chmod +x gradlew
-RUN ./gradlew shadowJar --no-daemon
+RUN gradle shadowJar --no-daemon
 
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
