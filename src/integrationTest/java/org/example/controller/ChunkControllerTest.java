@@ -53,7 +53,7 @@ class ChunkControllerTest {
             Path inProgressPath = tempDir.resolve("in_progress/" + VALID_FILENAME);
             when(validator.isValidFilename(any())).thenReturn(true);
             when(fileManager.saveChunk(eq(VALID_FILENAME), any())).thenReturn(inProgressPath);
-            doNothing().when(service).processFile(any(Path.class));
+            doNothing().when(service).processFile(any(Path.class), any(String.class));
 
             mockMvc.perform(post(ENDPOINT)
                             .header("filename", VALID_FILENAME)
@@ -61,7 +61,7 @@ class ChunkControllerTest {
                             .content(CHUNK_DATA))
                     .andExpect(status().isOk())
                     .andExpect(content().string("File fully uploaded and processing started"));
-            verify(service, times(1)).processFile(inProgressPath);
+            verify(service, times(1)).processFile(inProgressPath, "chunked");
         }
     }
 
@@ -76,7 +76,7 @@ class ChunkControllerTest {
                             .content(CHUNK_DATA))
                     .andExpect(status().isBadRequest())
                     .andExpect(content().string("Invalid filename format"));
-            verify(service, never()).processFile(any());
+            verify(service, never()).processFile(any(), any());
         }
 
         @Test
@@ -85,7 +85,7 @@ class ChunkControllerTest {
                             .contentType(MediaType.APPLICATION_OCTET_STREAM)
                             .content(CHUNK_DATA))
                     .andExpect(status().isBadRequest());
-            verify(service, never()).processFile(any());
+            verify(service, never()).processFile(any(), any());
         }
     }
 }

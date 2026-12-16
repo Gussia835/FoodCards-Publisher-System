@@ -60,7 +60,7 @@ class MultipartControllerTest {
 
             when(validator.isValidFilename(any())).thenReturn(true);
             when(fileManager.writeFile(eq(VALID_FILENAME), any())).thenReturn(inProgressPath);
-            doNothing().when(service).processFile(any(Path.class));
+            doNothing().when(service).processFile(any(Path.class), any(String.class));
             mockMvc.perform(multipart(ENDPOINT)
                             .file(new MockMultipartFile(
                                     "file",
@@ -70,7 +70,7 @@ class MultipartControllerTest {
                             )))
                     .andExpect(status().isOk())
                     .andExpect(content().string("File processed successfully"));
-            verify(service, times(1)).processFile(inProgressPath);
+            verify(service, times(1)).processFile(inProgressPath, "multipart");
         }
     }
 
@@ -88,7 +88,7 @@ class MultipartControllerTest {
             mockMvc.perform(multipart(ENDPOINT).file(emptyFile))
                     .andExpect(status().isBadRequest())
                     .andExpect(content().string("File is empty"));
-            verify(service, never()).processFile(any());
+            verify(service, never()).processFile(any(), any());
         }
 
         @Test
@@ -104,14 +104,14 @@ class MultipartControllerTest {
             mockMvc.perform(multipart(ENDPOINT).file(file))
                     .andExpect(status().isBadRequest())
                     .andExpect(content().string("Invalid filename format"));
-            verify(service, never()).processFile(any());
+            verify(service, never()).processFile(any(), any());
         }
 
         @Test
         void wrongHttpMethodTest() throws Exception {
             mockMvc.perform(get(ENDPOINT))
                     .andExpect(status().isMethodNotAllowed());
-            verify(service, never()).processFile(any());
+            verify(service, never()).processFile(any(), any());
         }
     }
 }

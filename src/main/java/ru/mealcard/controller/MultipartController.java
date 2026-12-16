@@ -2,6 +2,7 @@ package ru.mealcard.controller;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import ru.mealcard.metrics.PublisherMetrics;
 import ru.mealcard.service.impl.visitor.validator.EnrollValidator;
 import ru.mealcard.utils.Constants;
 import ru.mealcard.utils.filename.FileManager;
@@ -40,7 +41,7 @@ public class MultipartController {
         }
 
         Path filepath = fileManager.writeFile(filename, file);
-        service.processFile(filepath);
+        service.processFile(filepath, PublisherMetrics.CHANNEL_MULTIPART);
 
         return ResponseEntity.ok(Constants.MSG_MULTIPART_SUCCESS);
     }

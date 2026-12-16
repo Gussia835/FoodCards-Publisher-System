@@ -2,6 +2,7 @@ package ru.mealcard.controller;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import ru.mealcard.metrics.PublisherMetrics;
 import ru.mealcard.service.FileReceiverService;
 import ru.mealcard.utils.Constants;
 import ru.mealcard.utils.filename.FileManager;
@@ -54,7 +55,7 @@ public class ScanController {
                     .forEach(path -> {
                 try {
                     log.info("get local file: {}", path.getFileName());
-                    service.processFile(path);
+                    service.processFile(path, PublisherMetrics.CHANNEL_SCAN);
                 } catch (Exception e) {
                     log.error("Failed to process local file: {}", path, e);
                 }

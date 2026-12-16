@@ -2,6 +2,7 @@ package ru.mealcard.service.dao;
 
 import lombok.RequiredArgsConstructor;
 import ru.mealcard.exception.DatabaseSaveException;
+import ru.mealcard.metrics.PublisherMetrics;
 import ru.mealcard.models.gru.GruVistaTab;
 import ru.mealcard.models.pom.PomFile;
 import ru.mealcard.models.pom.PomUnit;
@@ -21,6 +22,7 @@ public class SaverDAO {
     private final PomUnitErrorRepository pomUnitErrorRepository;
     private final PomFileRepository pomFileRepository;
     private final GruVistaTabRepository gruVistaTabRepository;
+    private final PublisherMetrics publisherMetrics;
 
     @Transactional("pomTransactionManager")
     public PomFile savePomFile(PomFile pomFile) {
@@ -35,7 +37,9 @@ public class SaverDAO {
     public void saveGRU(GruVistaTab gru) {
         try {
             gruVistaTabRepository.save(gru);
+            publisherMetrics.countRecord(PublisherMetrics.TARGET_ORACLE, "success");
         } catch (DataAccessException e) {
+            publisherMetrics.countRecord(PublisherMetrics.TARGET_ORACLE, "error");
             throw new DatabaseSaveException("GruVistaTab", e);
         }
     }
@@ -52,8 +56,11 @@ public class SaverDAO {
     @Transactional("pomTransactionManager")
     public PomUnit savePomUnit(PomUnit pomUnit) {
         try {
-            return pomUnitRepository.saveAndFlush(pomUnit);
+            PomUnit saved = pomUnitRepository.saveAndFlush(pomUnit);
+            publisherMetrics.countRecord(PublisherMetrics.TARGET_POSTGRES, "success");
+            return saved;
         } catch (DataAccessException e) {
+            publisherMetrics.countRecord(PublisherMetrics.TARGET_POSTGRES, "error");
             throw new DatabaseSaveException("PomUnit", e);
         }
     }

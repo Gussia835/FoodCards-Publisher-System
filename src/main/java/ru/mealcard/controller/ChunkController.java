@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import ru.mealcard.utils.Constants;
 import ru.mealcard.utils.filename.FileManager;
 import ru.mealcard.service.FileReceiverService;
+import ru.mealcard.metrics.PublisherMetrics;
 import ru.mealcard.service.impl.visitor.validator.EnrollValidator;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -33,7 +34,7 @@ public class ChunkController {
             return ResponseEntity.badRequest().body(Constants.MSG_INVALID_FILENAME);
         }
         Path filepath = fileManager.saveChunk(filename, requestStream);
-        service.processFile(filepath);
+        service.processFile(filepath, PublisherMetrics.CHANNEL_CHUNKED);
 
         return ResponseEntity.ok(Constants.MSG_UPLOAD_SUCCESS);
     }

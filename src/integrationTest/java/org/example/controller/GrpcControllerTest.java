@@ -55,7 +55,7 @@ class GrpcControllerTest {
             Files.createFile(inProgressPath);
 
             when(fileManager.appendChunk(eq(VALID_FILENAME), any(byte[].class))).thenReturn(inProgressPath);
-            doNothing().when(service).processFile(any(Path.class));
+            doNothing().when(service).processFile(any(Path.class), any(String.class));
 
             StreamObserver<ResponseGRPC> responseObserver = mock(StreamObserver.class);
             StreamObserver<FileChunk> requestObserver = grpcController.upload(responseObserver);
@@ -72,7 +72,7 @@ class GrpcControllerTest {
 
             requestObserver.onCompleted();
 
-            verify(service, times(1)).processFile(pathCaptor.capture());
+            verify(service, times(1)).processFile(pathCaptor.capture(), eq("grpc"));
             assertThat(pathCaptor.getValue().getFileName().toString()).isEqualTo(VALID_FILENAME);
             verify(responseObserver).onNext(any(ResponseGRPC.class));
             verify(responseObserver).onCompleted();
@@ -95,7 +95,7 @@ class GrpcControllerTest {
                     .setData(com.google.protobuf.ByteString.copyFrom(CHUNK_DATA_1))
                     .build());
             verify(responseObserver).onError(any(Throwable.class));
-            verify(service, never()).processFile(any());
+            verify(service, never()).processFile(any(), any());
         }
 
         @Test
@@ -104,7 +104,7 @@ class GrpcControllerTest {
             Files.createFile(inProgressPath);
 
             when(fileManager.appendChunk(eq(VALID_FILENAME), any(byte[].class))).thenReturn(inProgressPath);
-            doThrow(new RuntimeException("Processing failed")).when(service).processFile(any(Path.class));
+            doThrow(new RuntimeException("Processing failed")).when(service).processFile(any(Path.class), any(String.class));
 
             StreamObserver<ResponseGRPC> responseObserver = mock(StreamObserver.class);
             StreamObserver<FileChunk> requestObserver = grpcController.upload(responseObserver);

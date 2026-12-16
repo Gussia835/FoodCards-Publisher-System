@@ -40,9 +40,9 @@ class ScanControllerTest {
             Files.createFile(file);
 
             when(fileManager.getProcessPath()).thenReturn(tempDir);
-            doNothing().when(service).processFile(any(Path.class));
+            doNothing().when(service).processFile(any(Path.class), any(String.class));
             scheduler.scanDirectory();
-            verify(service, times(1)).processFile(file);
+            verify(service, times(1)).processFile(file, "scan");
         }
     }
 
@@ -52,7 +52,7 @@ class ScanControllerTest {
         void emptyDirectoryTest() throws Exception {
             when(fileManager.getProcessPath()).thenReturn(tempDir);
             scheduler.scanDirectory();
-            verify(service, never()).processFile(any(Path.class));
+            verify(service, never()).processFile(any(Path.class), any(String.class));
         }
     }
 }

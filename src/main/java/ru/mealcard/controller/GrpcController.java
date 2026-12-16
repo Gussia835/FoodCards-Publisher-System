@@ -7,6 +7,7 @@ import net.devh.boot.grpc.server.service.GrpcService;
 import org.example.grpc.proto.FileChunk;
 import org.example.grpc.proto.GrpcServiceGrpc;
 import org.example.grpc.proto.ResponseGRPC;
+import ru.mealcard.metrics.PublisherMetrics;
 import ru.mealcard.service.FileReceiverService;
 import ru.mealcard.utils.Constants;
 import ru.mealcard.utils.filename.FileManager;
@@ -48,7 +49,7 @@ public class GrpcController extends GrpcServiceGrpc.GrpcServiceImplBase {
                 try {
                     log.info("Upload completed for file: {}", currFilename);
                     long fileSize = Files.size(tempPath);
-                    service.processFile(tempPath);
+                    service.processFile(tempPath, PublisherMetrics.CHANNEL_GRPC);
 
                     responseObs.onNext(ResponseGRPC.newBuilder()
                             .setStatus(Constants.STATUS_SUCCESS)
